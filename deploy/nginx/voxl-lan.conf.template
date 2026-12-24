@@ -1,0 +1,194 @@
+# Experimental physical-screen stream. LAN only. Voxl does its own password prompt.
+server {
+    listen 6081 ssl;
+    listen [::]:6081 ssl;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name 192.168.1.100 ${HOMECLOUD_LAN_HOST} ${HOMECLOUD_HOSTNAME} ${HOMECLOUD_MDNS_HOST} _;
+
+    # Automatically redirect plain HTTP requests to HTTPS on the exact same port
+    error_page 497 =301 https://$http_host$request_uri;
+
+    ssl_certificate /etc/homecloud/tls/homecloud.crt;
+    ssl_certificate_key /etc/homecloud/tls/homecloud.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 256m;
+
+    # Same-Origin High-Speed LAN Large File Transfer Daemon
+    # Restricted to trusted private LAN / Wi-Fi subnets (RFC 1918) and loopback.
+    # Cloudflare Tunnel loopback (127.0.0.1) and all WAN hosts are strictly DENIED (403 Forbidden).
+    location ^~ /transfer/ {
+        # 1. Socket peer allowlist (operates on kernel socket remote IP, impossible to spoof with headers)
+        allow 127.0.0.1;
+        allow ::1;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        allow 169.254.0.0/16;
+        allow fe80::/10;
+        allow fc00::/7;
+        deny all;
+
+        # 2. Defense-in-depth: Immediately reject if request arrives via Cloudflare tunnel or WAN host
+        if ($http_cf_ray) {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+        if ($http_cf_connecting_ip) {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+        if ($http_cdn_loop ~* "cloudflare") {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+        if ($host = "${HOMECLOUD_WAN_HOST}") {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+
+        proxy_pass http://127.0.0.1:6902/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+
+        # Unlimited body size: tus protocol uses bounded chunks
+        client_max_body_size 0;
+
+        # Zero buffering to stream direct to disk with low RAM and latency
+        proxy_buffering off;
+        proxy_request_buffering off;
+        tcp_nodelay on;
+
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location = /transfer {
+        return 301 https://$http_host/transfer/;
+    }
+
+    # Also block /api/transfer/ on Voxl from WAN
+    location ^~ /api/transfer/ {
+        allow 127.0.0.1;
+        allow ::1;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        allow 169.254.0.0/16;
+        allow fe80::/10;
+        allow fc00::/7;
+        deny all;
+
+        if ($http_cf_ray) {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+        if ($host = "${HOMECLOUD_WAN_HOST}") {
+            return 403 "Forbidden: Transfer APIs are restricted to trusted LAN";
+        }
+
+        proxy_pass http://127.0.0.1:6901;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $novnc_connection_upgrade;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    # Full HD (1920x1080) Isolated XFCE Workspace (LAN-only, strictly blocked from WAN/Cloudflare)
+    location ^~ /1080p/ {
+        allow 127.0.0.1;
+        allow ::1;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        allow 169.254.0.0/16;
+        allow fe80::/10;
+        allow fc00::/7;
+        deny all;
+
+        if ($http_cf_ray) {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($http_cf_connecting_ip) {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($http_cdn_loop ~* "cloudflare") {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($host = "${HOMECLOUD_WAN_HOST}") {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+
+        proxy_pass http://127.0.0.1:6992/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $novnc_connection_upgrade;
+        proxy_set_header X-Forwarded-Proto https;
+
+        proxy_buffering off;
+        proxy_request_buffering off;
+        tcp_nodelay on;
+
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location = /1080p {
+        allow 127.0.0.1;
+        allow ::1;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        allow 169.254.0.0/16;
+        allow fe80::/10;
+        allow fc00::/7;
+        deny all;
+
+        if ($http_cf_ray) {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($http_cf_connecting_ip) {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($http_cdn_loop ~* "cloudflare") {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        if ($host = "${HOMECLOUD_WAN_HOST}") {
+            return 403 "Forbidden: Full HD Workspace is restricted to trusted LAN";
+        }
+        return 301 https://$http_host/1080p/$is_args$args;
+    }
+
+    # HomeCloud LAN CA Root Certificate Download Endpoint
+    location = /lan-ca.crt {
+        alias /etc/cloudflared/lan-ca.crt;
+        add_header Content-Type "application/x-x509-ca-cert";
+        add_header Content-Disposition "attachment; filename=homecloud-lan-ca.crt";
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:6901;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $novnc_connection_upgrade;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        tcp_nodelay on;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}
+
+# Redirect plain HTTP requests on standard port 80 to HTTPS on port 6081
+server {
+    listen 80;
+    listen [::]:80;
+    server_name 192.168.1.100 ${HOMECLOUD_LAN_HOST} ${HOMECLOUD_HOSTNAME} ${HOMECLOUD_MDNS_HOST} _;
+
+    return 301 https://$host:6081$request_uri;
+}

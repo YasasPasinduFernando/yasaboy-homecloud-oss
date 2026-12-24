@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch HomeCloud remote webcam isolation trigger
+StartLimitIntervalSec=0
+
+[Path]
+PathChanged=/run/user/1000/homecloud-hwcam.trigger
+
+[Install]
+WantedBy=multi-user.target

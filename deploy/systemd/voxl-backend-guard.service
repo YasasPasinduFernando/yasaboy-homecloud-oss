@@ -1,0 +1,10 @@
+[Unit]
+Description=Restrict Voxl loopback port 6901 to Nginx
+Before=voxl-physical.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/voxl-backend-guard start
+ExecStop=/usr/local/sbin/voxl-backend-guard stop
+[Install]
+WantedBy=multi-user.target

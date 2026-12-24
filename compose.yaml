@@ -1,0 +1,59 @@
+# Yasaboy HomeCloud Guacamole stack.
+# UI is loopback-only. guacd and PostgreSQL have no host ports.
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guacamole_db
+      POSTGRES_USER: guacamole_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in a protected .env file}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./initdb.sql:/docker-entrypoint-initdb.d/001-initdb.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guacamole_user -d guacamole_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [homecloud_internal]
+
+  guacd:
+    image: guacamole/guacd:1.6.0
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [homecloud_internal]
+
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      guacd:
+        condition: service_started
+    environment:
+      GUACD_HOSTNAME: guacd
+      POSTGRESQL_ENABLED: "true"
+      POSTGRESQL_HOSTNAME: postgres
+      POSTGRESQL_DATABASE: guacamole_db
+      POSTGRESQL_USERNAME: guacamole_user
+      POSTGRESQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in a protected .env file}
+      TOTP_ENABLED: "true"
+      WEBAPP_CONTEXT: ROOT
+      REMOTE_IP_VALVE_ENABLED: "true"
+      REMOTE_IP_VALVE_REMOTE_IP_HEADER: X-Forwarded-For
+      REMOTE_IP_VALVE_PROTOCOL_HEADER: X-Forwarded-Proto
+      REMOTE_IP_VALVE_PROTOCOL_HEADER_HTTPS_VALUE: https
+      REMOTE_IP_VALVE_INTERNAL_PROXIES: "127\\.0\\.0\\.1|::1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [homecloud_internal]
+
+networks:
+  homecloud_internal:
+    driver: bridge
+
+volumes:
+  postgres_data:

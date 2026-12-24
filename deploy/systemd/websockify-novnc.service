@@ -1,0 +1,12 @@
+[Unit]
+Description=WebSocket bridge from Nginx to local x11vnc
+After=x11vnc-physical.service novnc-backend-guard.service
+Requires=novnc-backend-guard.service
+[Service]
+User=novnc
+Group=novnc
+ExecStart=/usr/bin/websockify --heartbeat=30 127.0.0.1:6083 127.0.0.1:5900
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HomeCloud Resolution Switcher
+Comment=Switch between HD (1366x768) and Full HD (1920x1080) with 30s auto-rollback
+Exec=/usr/local/binhomecloud-profile gui
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;HardwareSettings;
+StartupNotify=true

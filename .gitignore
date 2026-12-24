@@ -1,0 +1,35 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.secret
+htpasswd
+
+# Backups, logs, and local state
+backups/
+*.bak
+*.orig
+*.log
+*.state
+*.pid
+
+# Build artifacts & dependencies
+target/
+**/target/
+node_modules/
+__pycache__/
+*.py[cod]
+bin/
+dist/
+build/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

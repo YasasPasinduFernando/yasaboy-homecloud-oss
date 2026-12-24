@@ -1,0 +1,15 @@
+[Unit]
+Description=Yasaboy HomeCloud — Intelligent Host Backlight & Power Button Manager
+After=voxl-physical.service
+Wants=voxl-physical.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/opt/homecloud/scripts/homecloud-backlight-manager.py
+ExecStopPost=/usr/local/binhomecloud-backlight-restore
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

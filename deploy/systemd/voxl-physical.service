@@ -1,0 +1,26 @@
+[Unit]
+Description=Experimental Voxl stream of the physical Cinnamon display
+After=display-manager.service homecloud-camera-device.service homecloud-camd.service network-online.target
+Wants=display-manager.service homecloud-camera-device.service homecloud-camd.service
+
+[Service]
+Type=simple
+User=homecloud
+Group=homecloud
+SupplementaryGroups=video
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/${HOMECLOUD_USER}/.Xauthority
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=RUST_LOG=info
+EnvironmentFile=/etc/voxl/environment
+ExecStartPre=/usr/local/sbin/voxl-wait-session
+ExecStart=/usr/local/bin/voxl --allowed-hosts=${HOMECLOUD_WAN_HOST},${HOMECLOUD_LAN_HOST},${HOMECLOUD_HOSTNAME},${HOMECLOUD_MDNS_HOST},192.168.1.100,localhost --allowed-origins=https://${HOMECLOUD_LAN_HOST},https://${HOMECLOUD_WAN_HOST},https://192.168.1.100:6081,http://localhost:6081 --addr=127.0.0.1 --port=6901 --basic-auth-user=homecloud --file-transfers=upload,download --files-root=/var/lib/homecloud/transfers --upload-dir= --max-upload-mb=256 --microphone-enabled=true --microphone-device=HomeCloud_Mic_0 --audio-device-name=HomeCloud_Audio_0.monitor --enable-clipboard=true --enable-resize=false --framerate=60 --crf=16 --paintover-crf=10 --preset=ultrafast --title=Yasaboy screen --hide-cursor=false --encoder-threads=4 --adaptive-threads=true
+Restart=always
+RestartSec=2
+CPUQuota=400%
+MemoryMax=2G
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Apply HomeCloud physical webcam isolation & V4L2 udev refresh
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/homecloud-hwcam

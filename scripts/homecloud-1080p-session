@@ -1,0 +1,92 @@
+#!/bin/bash
+# ==============================================================================
+# Yasaboy HomeCloud — Isolated 1080p XFCE Desktop Session Supervisor
+# Runs lightweight XFCE components on display :92 with full session isolation
+# ==============================================================================
+set -euo pipefail
+
+DISPLAY_NUM=":92"
+export DISPLAY="$DISPLAY_NUM"
+export XAUTHORITY="${HOMECLOUD_XAUTHORITY:-/home/${HOMECLOUD_USER}/.Xauthority}"
+UID_VAL="$(id -u)"
+export XDG_RUNTIME_DIR="/run/user/${UID_VAL}"
+export PULSE_SERVER="unix:${XDG_RUNTIME_DIR}/pulse/native"
+export XDG_CONFIG_HOME="${HOMECLOUD_CONFIG_DIR:-/etc/homecloud}-1080p"
+export XDG_DATA_HOME="/home/${HOMECLOUD_USER}/.local/share/homecloud-1080p"
+export XDG_CACHE_HOME="/home/${HOMECLOUD_USER}/.cache/homecloud-1080p"
+export XDG_DATA_DIRS="/usr/local/share:/usr/share"
+export DESKTOP_SESSION="xfce"
+export XDG_CURRENT_DESKTOP="XFCE"
+
+# Ensure runtime directories exist
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+
+echo "[*] Waiting for X11 display $DISPLAY_NUM..."
+for _ in $(seq 1 50); do
+    if xset -display "$DISPLAY_NUM" q >/dev/null 2>&1 || xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
+        echo "[+] Display $DISPLAY_NUM is ready."
+        break
+    fi
+    sleep 0.2
+done
+
+# Start isolated private DBus session for :92
+# This ensures zero interference with Cinnamon's session bus or power/lock managers
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] || [ "${DBUS_SESSION_BUS_ADDRESS:-}" = "unix:path=/run/user/1000/bus" ]; then
+    eval "$(dbus-launch --sh-syntax)"
+    echo "$DBUS_SESSION_BUS_PID" > /run/user/1000/homecloud-1080p-dbus.pid
+    echo "export DBUS_SESSION_BUS_ADDRESS=\"$DBUS_SESSION_BUS_ADDRESS\"" > /run/user/1000/homecloud-1080p-dbus.env
+    echo "[+] Isolated DBus session active: $DBUS_SESSION_BUS_ADDRESS (PID: $DBUS_SESSION_BUS_PID)"
+fi
+
+# Clean up stale window manager locks
+rm -f "/tmp/.xfwm4-$DISPLAY_NUM"* 2>/dev/null || true
+
+# Start xfconf daemon
+/usr/lib/x86_64-linux-gnu/xfce4/xfconf/xfconfd &
+XFCONFD_PID=$!
+sleep 0.2
+
+# Start settings daemon (theme, fonts, icons)
+echo "[*] Launching xfsettingsd..."
+xfsettingsd --replace &
+XFSETTINGSD_PID=$!
+sleep 0.3
+
+# Start window manager (xfwm4 --replace, NO --daemon)
+echo "[*] Launching xfwm4..."
+xfwm4 --replace &
+XFWM4_PID=$!
+sleep 0.5
+
+# Start panel (with --disable-wm-check for instant startup)
+echo "[*] Launching xfce4-panel..."
+xfce4-panel --disable-wm-check &
+PANEL_PID=$!
+sleep 0.5
+
+# Start desktop background & icons
+echo "[*] Launching xfdesktop..."
+xfdesktop &
+DESKTOP_PID=$!
+sleep 0.5
+
+# Start Thunar file manager daemon in background
+echo "[*] Launching thunar daemon..."
+thunar --daemon &
+THUNAR_PID=$!
+
+echo "[+] Yasaboy HomeCloud 1080p XFCE desktop session initialized successfully."
+
+cleanup() {
+    echo "[*] Cleaning up HomeCloud 1080p XFCE desktop session..."
+    kill ${THUNAR_PID:-} ${PANEL_PID:-} ${DESKTOP_PID:-} ${XFWM4_PID:-} ${XFSETTINGSD_PID:-} ${XFCONFD_PID:-} 2>/dev/null || true
+    if [ -f /run/user/1000/homecloud-1080p-dbus.pid ]; then
+        kill "$(cat /run/user/1000/homecloud-1080p-dbus.pid 2>/dev/null)" 2>/dev/null || true
+        rm -f /run/user/1000/homecloud-1080p-dbus.pid
+    fi
+}
+trap cleanup EXIT INT TERM
+
+# Supervise the session processes: if xfwm4 exits, clean up and exit
+wait "$XFWM4_PID"

@@ -1,0 +1,61 @@
+# Yasaboy HomeCloud — Secure Authenticated Samba SMB3 Network Share
+# Strict LAN binding, user isolation, symlink escape protection
+
+[global]
+   workgroup = WORKGROUP
+   server string = Yasaboy HomeCloud
+   netbios name = HOMECLOUD
+   server role = standalone server
+
+   # Modern protocol negotiation (SMB2 minimum, SMB3 preferred)
+   server min protocol = SMB2_10
+   server max protocol = SMB3
+   client min protocol = SMB2_10
+   client max protocol = SMB3
+   disable netbios = yes
+   smb ports = 445
+
+   # LAN isolation: strictly bind to loopback and LAN interface IP
+   bind interfaces only = yes
+   interfaces = 127.0.0.1 lo ${HOMECLOUD_LAN_IFACES:-eth0 wlan0}
+   hosts allow = 127.0.0.1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16
+   hosts deny = 0.0.0.0/0
+
+   # Security & Authentication
+   security = user
+   map to guest = Never
+   usershare allow guests = no
+   passdb backend = tdbsam
+   obey pam restrictions = yes
+   pam password change = yes
+
+   # Logging
+   log file = /var/log/samba/log.%m
+   max log size = 1000
+   logging = file
+
+   # Performance & Tuning
+   aio read size = 16384
+   aio write size = 16384
+   use sendfile = yes
+   socket options = TCP_NODELAY IPTOS_LOWDELAY
+
+   # Symlink and Path Traversal Protection
+   follow symlinks = yes
+   wide links = no
+   unix extensions = no
+   ea support = yes
+
+[HomeCloud-Transfer]
+   comment = Yasaboy HomeCloud Shared Files (LAN)
+   path = /var/lib/homecloud/transfers
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = ${HOMECLOUD_USER:-homecloud}
+   write list = ${HOMECLOUD_USER:-homecloud}
+   force user = ${HOMECLOUD_USER:-homecloud}
+   force group = ${HOMECLOUD_USER:-homecloud}
+   create mask = 0660
+   directory mask = 0770
+   hide dot files = no

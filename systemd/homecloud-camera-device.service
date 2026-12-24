@@ -1,0 +1,12 @@
+[Unit]
+Description=Yasaboy HomeCloud Virtual Camera Device (/dev/video10)
+Before=voxl-physical.service voxl-1080p.service
+After=systemd-udevd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/libexec/homecloud-camera-device
+
+[Install]
+WantedBy=multi-user.target

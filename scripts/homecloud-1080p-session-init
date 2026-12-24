@@ -1,0 +1,30 @@
+#!/bin/bash
+# ==============================================================================
+# Yasaboy HomeCloud — Isolated 1080p Session Initializer
+# Waits for Xvfb :92 to be ready, then starts window manager and session apps
+# ==============================================================================
+set -euo pipefail
+export DISPLAY=":92"
+export XAUTHORITY="${HOMECLOUD_XAUTHORITY:-/home/${HOMECLOUD_USER}/.Xauthority}"
+export XDG_CONFIG_HOME="${HOMECLOUD_CONFIG_DIR:-/etc/homecloud}-1080p"
+export XDG_DATA_HOME="/home/${HOMECLOUD_USER}/.local/share/homecloud-1080p"
+export XDG_CACHE_HOME="/home/${HOMECLOUD_USER}/.cache/homecloud-1080p"
+export XDG_DATA_DIRS="/usr/local/share:/usr/share"
+export DESKTOP_SESSION="xfce"
+export XDG_CURRENT_DESKTOP="XFCE"
+
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+
+for _ in $(seq 1 30); do
+    if xset q >/dev/null 2>&1 || xdpyinfo >/dev/null 2>&1; then
+        echo "[+] Display :92 is ready."
+        break
+    fi
+    sleep 0.2
+done
+
+# Start xfwm4 window manager without unsupported --daemon flag
+if ! pgrep -f "xfwm4.*:92" >/dev/null 2>&1 && ! pgrep -f "xfwm4 --replace" >/dev/null 2>&1; then
+    echo "[*] Starting xfwm4 on :92..."
+    xfwm4 --replace &
+fi

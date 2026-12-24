@@ -1,0 +1,24 @@
+[package]
+name = "homecloud-transferd"
+version = "1.2.0"
+edition = "2021"
+authors = ["HomeCloud Contributors <maintainers@example.com>"]
+license = "MIT"
+description = "Yasaboy HomeCloud High-Speed Large LAN File Transfer Daemon (50 GB+ Resumable Engine)"
+
+[dependencies]
+axum = { version = "0.8" }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+libc = "0.2"
+rand = "0.8"
+futures-util = "0.3"
+bytes = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

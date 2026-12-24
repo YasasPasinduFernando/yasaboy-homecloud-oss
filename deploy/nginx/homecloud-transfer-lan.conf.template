@@ -1,0 +1,46 @@
+# Yasaboy HomeCloud Dedicated LAN File Transfer Service (Port 6082)
+# Multi-subnet LAN listener (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.1, IPv6)
+# Bounded chunk streaming, zero body buffering, high throughput
+server {
+    listen 6082 ssl;
+    listen [::]:6082 ssl;
+    server_name 192.168.1.100 ${HOMECLOUD_LAN_HOST} ${HOMECLOUD_HOSTNAME} ${HOMECLOUD_MDNS_HOST} _;
+
+    # Allow all RFC 1918 private subnets, localhost, and local IPv6 scopes
+    allow 127.0.0.1;
+    allow ::1;
+    allow 10.0.0.0/8;
+    allow 172.16.0.0/12;
+    allow 192.168.0.0/16;
+    allow 169.254.0.0/16;
+    allow fe80::/10;
+    allow fc00::/7;
+    deny all;
+
+    # Auto-redirect plain HTTP requests on 6082 to HTTPS
+    error_page 497 =301 https://$http_host$request_uri;
+
+    ssl_certificate /etc/homecloud/tls/homecloud.crt;
+    ssl_certificate_key /etc/homecloud/tls/homecloud.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Unlimited body size: tus protocol uses bounded chunks (16 MiB)
+    client_max_body_size 0;
+
+    location / {
+        proxy_pass http://127.0.0.1:6902;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+
+        # Disable all buffering to protect RAM, prevent disk thrashing, and preserve 60 FPS stream
+        proxy_buffering off;
+        proxy_request_buffering off;
+        tcp_nodelay on;
+
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}

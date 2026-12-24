@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Yasaboy HomeCloud — Verified Emergency DPMS & Display Power Restoration
+set -euo pipefail
+
+export DISPLAY="${DISPLAY:-:0}"
+export XAUTHORITY="${XAUTHORITY:-${HOMECLOUD_XAUTHORITY:-/home/${HOMECLOUD_USER}/.Xauthority}}"
+SAVED_DPMS="/run/user/1000/homecloud-dpms.saved"
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] [homecloud-dpms-restore] Initiating display power restoration..."
+
+# 1. Restore X11 DPMS to ON
+if command -v xset >/dev/null 2>&1; then
+    xset +dpms 2>/dev/null || true
+    xset dpms force on 2>/dev/null || true
+    
+    # If saved timeouts exist, restore them
+    if [ -f "$SAVED_DPMS" ]; then
+        STANDBY=$(awk -F= '/STANDBY/{print $2}' "$SAVED_DPMS" 2>/dev/null || echo 0)
+        SUSPEND=$(awk -F= '/SUSPEND/{print $2}' "$SAVED_DPMS" 2>/dev/null || echo 0)
+        OFF=$(awk -F= '/OFF/{print $2}' "$SAVED_DPMS" 2>/dev/null || echo 0)
+        xset dpms "$STANDBY" "$SUSPEND" "$OFF" 2>/dev/null || true
+    fi
+fi
+
+# 2. Restore Cinnamon / Muffin Display PowerSaveMode to 0 (Active)
+if command -v busctl >/dev/null 2>&1; then
+    busctl --user set-property org.cinnamon.Muffin.DisplayConfig \
+        /org/cinnamon/Muffin/DisplayConfig \
+        org.cinnamon.Muffin.DisplayConfig \
+        PowerSaveMode i 0 2>/dev/null || true
+fi
+
+# 3. Verify final DPMS state
+DPMS_STATE=$(xset q 2>/dev/null | grep -i "Monitor is" | awk '{print $NF}' || echo "Unknown")
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] [homecloud-dpms-restore] Restoration complete. Monitor is: $DPMS_STATE"
+exit 0

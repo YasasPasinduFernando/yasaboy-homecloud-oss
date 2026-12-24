@@ -1,0 +1,23 @@
+[Unit]
+Description=Yasaboy HomeCloud High-Speed Large LAN Transfer Daemon (v1.2.0)
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homecloud
+Group=homecloud
+WorkingDirectory=/var/lib/homecloud/transfers
+Environment=RUST_LOG=info
+EnvironmentFile=-/etc/voxl/environment
+ExecStart=/usr/local/bin/homecloud-transferd
+Restart=always
+RestartSec=3
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+LimitNOFILE=65535
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

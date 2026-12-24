@@ -1,0 +1,23 @@
+#!/bin/bash
+# ==============================================================================
+# Yasaboy HomeCloud — Isolated Full HD (1920x1080) X11 Display Server
+# Runs Xvfb on display :92 with SysV shared-memory (-shmem)
+# ==============================================================================
+set -euo pipefail
+
+DISPLAY_NUM=":92"
+export DISPLAY="$DISPLAY_NUM"
+
+# Clean up stale lock/socket if previous run crashed
+rm -f "/tmp/.X11-unix/X92" "/tmp/.X92-lock"
+
+echo "[*] Launching Xvfb on $DISPLAY_NUM (1920x1080x24 -shmem)..."
+exec /usr/bin/Xvfb "$DISPLAY_NUM" \
+    -screen 0 1920x1080x24 \
+    -shmem \
+    -noreset \
+    +extension GLX \
+    +extension DAMAGE \
+    +extension XTEST \
+    +extension BIG-REQUESTS \
+    +extension MIT-SHM

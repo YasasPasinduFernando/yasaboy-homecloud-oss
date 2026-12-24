@@ -1,0 +1,11 @@
+[Unit]
+Description=Physical screen VNC for the LightDM/Cinnamon display
+After=display-manager.service
+Wants=display-manager.service
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/x11vnc-physical
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=graphical.target

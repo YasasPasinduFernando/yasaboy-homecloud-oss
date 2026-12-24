@@ -1,0 +1,20 @@
+[Unit]
+Description=Yasaboy HomeCloud Full HD (1080p) XFCE Desktop Session
+After=homecloud-1080p-display.service
+BindsTo=homecloud-1080p-display.service
+
+[Service]
+Type=simple
+User=homecloud
+Group=homecloud
+Environment=DISPLAY=:92
+ExecStart=/usr/local/libexec/homecloud-1080p-session
+Restart=always
+RestartSec=2
+CPUQuota=300%
+MemoryMax=2G
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

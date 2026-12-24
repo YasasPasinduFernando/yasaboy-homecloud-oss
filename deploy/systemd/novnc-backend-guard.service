@@ -1,0 +1,10 @@
+[Unit]
+Description=Restrict loopback VNC port 5900 to the novnc user
+Before=websockify-novnc.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/novnc-backend-guard start
+ExecStop=/usr/local/sbin/novnc-backend-guard stop
+[Install]
+WantedBy=multi-user.target

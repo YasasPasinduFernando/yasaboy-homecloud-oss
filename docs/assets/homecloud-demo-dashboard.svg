@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Yasaboy HomeCloud Community Edition Sanitized Demo Preview">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="14" fill="url(#bg)"/>
+  <!-- Top Browser Bar -->
+  <rect x="0" y="0" width="960" height="44" rx="14" fill="#162033"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#22c55e"/>
+  <rect x="110" y="10" width="460" height="24" rx="6" fill="#0d1526" stroke="#26354d"/>
+  <text x="124" y="26" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">https://192.168.1.100:6081 — homecloud-workstation.local</text>
+  <rect x="770" y="10" width="166" height="24" rx="6" fill="#14532d" stroke="#22c55e"/>
+  <text x="786" y="26" fill="#86efac" font-family="sans-serif" font-size="12" font-weight="600">LAN Direct • TLS 1.3</text>
+
+  <!-- Main Desktop Area -->
+  <rect x="24" y="64" width="844" height="448" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="102" fill="#f8fafc" font-family="sans-serif" font-size="20" font-weight="700">Yasaboy HomeCloud — Community Edition (v0.1.0-rc.1)</text>
+  <text x="48" y="126" fill="#94a3b8" font-family="sans-serif" font-size="13">Sanitized Demonstration View (Fictional Host Data)</text>
+  <rect x="48" y="140" width="796" height="2" fill="url(#accent)" opacity="0.5"/>
+
+  <!-- Status Cards -->
+  <rect x="48" y="164" width="250" height="116" rx="8" fill="#162238" stroke="#26354d"/>
+  <text x="64" y="190" fill="#38bdf8" font-family="sans-serif" font-size="13" font-weight="600">DESKTOP STREAM (:0 / :92)</text>
+  <text x="64" y="216" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="14">H.264 4:4:4 • 1920x1080</text>
+  <text x="64" y="240" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">60 FPS • Fullscreen KeyLock</text>
+  <text x="64" y="262" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Host: 127.0.0.1:6901</text>
+
+  <rect x="320" y="164" width="250" height="116" rx="8" fill="#162238" stroke="#26354d"/>
+  <text x="336" y="190" fill="#22c55e" font-family="sans-serif" font-size="13" font-weight="600">PRIVACY &amp; MEDIA ISOLATION</text>
+  <text x="336" y="216" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="14">LCD Backlight: OFF (Locked)</text>
+  <text x="336" y="240" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">Audio: HomeCloud_Audio_0</text>
+  <text x="336" y="262" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Physical Speakers: Muted</text>
+
+  <rect x="592" y="164" width="252" height="116" rx="8" fill="#162238" stroke="#26354d"/>
+  <text x="608" y="190" fill="#a78bfa" font-family="sans-serif" font-size="13" font-weight="600">LAN TRANSFER DAEMON</text>
+  <text x="608" y="216" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="14">tus v1.0.0 + HTTP Range</text>
+  <text x="608" y="240" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">RFC 1918 Only • SHA-256</text>
+  <text x="608" y="262" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Root: /var/lib/homecloud</text>
+
+  <!-- Terminal Output Preview -->
+  <rect x="48" y="302" width="796" height="186" rx="8" fill="#090e1a" stroke="#1e293b"/>
+  <text x="64" y="328" fill="#64748b" font-family="ui-monospace, monospace" font-size="12">$ bash scripts/validate-config.sh --example &amp;&amp; python3 scripts/homecloud-health-check.py</text>
+  <text x="64" y="356" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">[OK] Shell &amp; Python syntax checks passed</text>
+  <text x="64" y="380" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">[OK] voxl-physical.service active (127.0.0.1:6901)</text>
+  <text x="64" y="404" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">[OK] homecloud-transfer.service active (127.0.0.1:6902)</text>
+  <text x="64" y="428" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">[OK] homecloud-display-power.service active (inactivity=120s)</text>
+  <text x="64" y="452" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="12">[INFO] UFW: RFC 1918 + fe80::/10 + fc00::/7 only (WAN ports blocked)</text>
+
+  <!-- Right Docked Toolbar -->
+  <rect x="884" y="96" width="52" height="384" rx="12" fill="#162033" stroke="#26354d"/>
+  <text x="896" y="130" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11" font-weight="700">FHD</text>
+  <circle cx="910" cy="166" r="14" fill="#14532d" stroke="#22c55e"/>
+  <text x="902" y="170" fill="#86efac" font-family="sans-serif" font-size="10">LCK</text>
+  <circle cx="910" cy="210" r="14" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="902" y="214" fill="#38bdf8" font-family="sans-serif" font-size="10">KEY</text>
+  <circle cx="910" cy="254" r="14" fill="#14532d" stroke="#22c55e"/>
+  <text x="902" y="258" fill="#86efac" font-family="sans-serif" font-size="10">AUD</text>
+  <circle cx="910" cy="298" r="14" fill="#1e293b" stroke="#64748b"/>
+  <text x="902" y="302" fill="#94a3b8" font-family="sans-serif" font-size="10">MIC</text>
+  <circle cx="910" cy="342" r="14" fill="#1e293b" stroke="#a78bfa"/>
+  <text x="902" y="346" fill="#c4b5fd" font-family="sans-serif" font-size="10">XFR</text>
+</svg>

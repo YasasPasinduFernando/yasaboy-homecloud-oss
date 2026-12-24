@@ -1,0 +1,20 @@
+[Unit]
+Description=Yasaboy HomeCloud Full HD (1080p) Virtual X11 Display :92
+After=network.target
+Wants=homecloud-1080p-session.service
+
+[Service]
+Type=simple
+User=homecloud
+Group=homecloud
+Environment=DISPLAY=:92
+ExecStart=/usr/local/libexec/homecloud-1080p-display
+Restart=always
+RestartSec=3
+CPUQuota=200%
+MemoryMax=1G
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

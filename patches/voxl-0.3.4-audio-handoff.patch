@@ -1,0 +1,108 @@
+--- ${HOMECLOUD_DIR:-/opt/homecloud}/backups/audio-handoff-20261207-231725/media.ts	2026-12-07 20:05:56.918970330 +0530
++++ /home/${HOMECLOUD_USER}/src/voxl-0.3.4/web/src/client/media.ts	2026-12-07 23:27:12.017325627 +0530
+@@ -348,7 +348,41 @@
+ 	function sendJson(obj: unknown) {
+ 		if (ws && ws.readyState === WebSocket.OPEN) {
+ 			ws.send(JSON.stringify(obj));
++			return true;
+ 		}
++		return false;
++	}
++
++	function waitForMediaState(predicate: (state: ServerMediaState) => boolean, timeoutMs = 5000): Promise<boolean> {
++		return new Promise((resolve) => {
++			const started = Date.now();
++			const check = () => {
++				if (destroyed || !ws || ws.readyState !== WebSocket.OPEN || Date.now() - started >= timeoutMs) {
++					resolve(false);
++					return;
++				}
++				if (srv && predicate(srv)) {
++					resolve(true);
++					return;
++				}
++				window.setTimeout(check, 100);
++			};
++			check();
++		});
++	}
++
++	function waitForMediaSocket(timeoutMs = 5000): Promise<boolean> {
++		if (ws?.readyState === WebSocket.OPEN) return Promise.resolve(true);
++		connectMediaWs();
++		return new Promise((resolve) => {
++			const started = Date.now();
++			const check = () => {
++				if (destroyed || Date.now() - started >= timeoutMs) return resolve(false);
++				if (ws?.readyState === WebSocket.OPEN) return resolve(true);
++				window.setTimeout(check, 100);
++			};
++			check();
++		});
+ 	}
+ 
+ 	function sendBinFrame(prefixByte: number, headerAndPayload: Uint8Array) {
+@@ -2321,6 +2355,40 @@
+ 		}
+ 	}
+ 
++	async function activateAudioOnThisDevice(): Promise<boolean> {
++		if (readOnly || destroyed) return false;
++		prefs.master = true;
++		prefs.soundOn = true;
++		prefs.soundMuted = false;
++		savePrefs(prefs);
++		// Start/resume synchronously from the click gesture before any ownership wait.
++		void ensureAudioPipeline();
++
++		if (!(await waitForMediaSocket())) {
++			showToast('Audio could not switch: media connection timed out.', 'warn', 3500);
++			return false;
++		}
++		if (srv?.activeClient !== 'this' || !srv.youAreOwner) {
++			if (!sendJson({ t: 'claim', force: true })) {
++				showToast('Audio could not switch: media connection is not ready.', 'warn', 3500);
++				return false;
++			}
++			const acquired = await waitForMediaState((state) => state.youAreOwner && state.activeClient === 'this');
++			if (!acquired) {
++				showToast('Audio switch was not confirmed. Check the connection and try again.', 'warn', 4000);
++				syncUI();
++				return false;
++			}
++		}
++
++		if (ws?.readyState !== WebSocket.OPEN || !srv?.youAreOwner || srv.activeClient !== 'this') return false;
++		if (!sendJson({ t: 'audio', on: true })) return false;
++		const active = await waitForMediaState((state) => state.youAreOwner && state.activeClient === 'this' && state.audioActive);
++		if (!active) showToast('Ownership is ready, but audio playback has not been confirmed yet.', 'warn', 4000);
++		syncUI();
++		return active;
++	}
++
+ 	async function startSharingAll() {
+ 		prefs.master = true;
+ 		prefs.soundOn = true;
+@@ -2481,20 +2549,11 @@
+ 	audioQuickBtn?.addEventListener('click', async (e) => {
+ 		e.preventDefault();
+ 		e.stopPropagation();
+-		prefs.master = true;
+-		prefs.soundOn = true;
+-		prefs.soundMuted = false;
+-		savePrefs(prefs);
+-		void ensureAudioPipeline();
+-		if (srv?.activeClient !== 'this') {
+-			await explicitTakeover();
+-		}
+-		sendJson({ t: 'audio', on: true });
+-		await ensureAudioPipeline();
++		const active = await activateAudioOnThisDevice();
+ 		if (outGain && outCtx) {
+ 			outGain.gain.setValueAtTime(prefs.soundVolume, outCtx.currentTime);
+ 		}
+-		showToast('✓ Remote Sound switched to This Device.', 'success', 2500);
++		if (active) showToast('✓ Remote Sound active on this device.', 'success', 2500);
+ 		syncUI();
+ 	});
+ 

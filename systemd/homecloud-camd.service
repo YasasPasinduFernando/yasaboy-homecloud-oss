@@ -1,0 +1,22 @@
+[Unit]
+Description=Yasaboy HomeCloud Persistent Virtual Camera Bridge (/dev/video10)
+After=homecloud-camera-device.service
+Wants=homecloud-camera-device.service
+Before=voxl-physical.service voxl-1080p.service
+
+[Service]
+Type=simple
+User=homecloud
+Group=homecloud
+SupplementaryGroups=video
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=RUST_LOG=info
+ExecStartPre=/usr/local/sbin/voxl-wait-session
+ExecStart=/usr/local/bin/voxl --cam-daemon
+Restart=always
+RestartSec=1
+Nice=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=graphical.target
