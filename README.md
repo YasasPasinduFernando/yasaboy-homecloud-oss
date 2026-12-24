@@ -26,6 +26,20 @@ flowchart LR
 
 ---
 
+## Visual Showcase
+
+> [!NOTE]
+> The showcase graphics below pair illustrative workspace compositions with genuine, sanitized UI crops from the running viewer (`docs/assets/real-ui-crops/`).
+
+| Overview & Controls | Performance & Media | File Transfers & Access |
+| :---: | :---: | :---: |
+| ![HomeCloud concept and genuine right-side toolbar](docs/assets/showcase/01-your-pc-your-cloud.webp) | ![Full HD rendering and encoder benchmark](docs/assets/showcase/02-full-hd-rendering.webp) | ![Rust LAN file sharing and recovery](docs/assets/showcase/05-lan-file-sharing.webp) |
+| ![Real bottom and right-side toolbar details](docs/assets/showcase/03-session-controls.webp) | ![Real audio and media controls](docs/assets/showcase/04-audio-video-devices.webp) | ![LAN-first and optional remote access](docs/assets/showcase/06-lan-first-remote-access.webp) |
+
+Sanitized real UI crops: [Bottom Toolbar](docs/assets/real-ui-crops/bottom-toolbar-sanitized.webp) · [Right-Side Toolbar](docs/assets/real-ui-crops/right-side-toolbar.webp) · [Audio & Devices Drawer](docs/assets/real-ui-crops/audio-devices-drawer.webp) · [Fullscreen Exit Modal](docs/assets/real-ui-crops/fullscreen-exit-modal.webp) · [Taskbar Brand](docs/assets/real-ui-crops/yasaboy-taskbar-brand.webp)
+
+---
+
 ## Verified vs. Planned Features
 
 ### Verified in Production & Automated Tests
